@@ -7,10 +7,26 @@ public class BulletController : MonoBehaviour
     public float lifeTime = 2f;
 
     private Rigidbody2D body;
+    private Camera mainCamera;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        mainCamera = Camera.main;
+    }
+
+    private void LateUpdate()
+    {
+        if (mainCamera == null)
+            mainCamera = Camera.main;
+
+        if (mainCamera == null) return;
+
+        Vector3 viewportPosition = mainCamera.WorldToViewportPoint(transform.position);
+        if (viewportPosition.z < mainCamera.nearClipPlane || viewportPosition.z > mainCamera.farClipPlane ||
+            viewportPosition.x < 0f || viewportPosition.x > 1f ||
+            viewportPosition.y < 0f || viewportPosition.y > 1f)
+            Destroy(gameObject);
     }
 
     public void Initialize(Vector2 direction)
@@ -28,10 +44,22 @@ public class BulletController : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.gameObject.layer == LayerMask.NameToLayer("Ground") || other.gameObject.tag == "Enemy")
-            Destroy(gameObject);
+        EnemyController enemy = other.GetComponentInParent<EnemyController>();
+        if (enemy != null || other.gameObject.tag == "Enemy")
+        {
+            if (enemy != null)
+                enemy.TakeDamage(WeaponUpgradeProgress.BulletDamage);
+            else
+            {
+                CoinPickup.Drop(other.transform.position);
+                Destroy(other.gameObject);
+            }
 
-        if (other.gameObject.tag == "Enemy")
-            Destroy(other.gameObject);
+            Destroy(gameObject);
+            return;
+        }
+
+        if (other.gameObject.layer == LayerMask.NameToLayer("Ground"))
+            Destroy(gameObject);
     }
 }
