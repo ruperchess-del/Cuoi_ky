@@ -16,7 +16,8 @@ public class EnemyController : MonoBehaviour
     {
         Patroller,
         Raider,
-        Sentry
+        Sentry,
+        Scuttler
     }
 
     public EnemyKind kind = EnemyKind.Patroller;
@@ -48,6 +49,7 @@ public class EnemyController : MonoBehaviour
     private int walkFrameIndex;
     private int facing = -1;
     private int currentHitPoints;
+    private bool chasePlayer;
     private bool dead;
 
     private void Awake()
@@ -109,8 +111,34 @@ public class EnemyController : MonoBehaviour
         Destroy(gameObject);
     }
 
+    public void ChasePlayer(ContraPlayerController target, float chaseSpeed)
+    {
+        player = target;
+        chasePlayer = target != null;
+        moveSpeed = Mathf.Max(0f, chaseSpeed);
+
+        if (target == null || spriteRenderer == null) return;
+
+        facing = target.transform.position.x >= transform.position.x ? 1 : -1;
+        spriteRenderer.flipX = facing < 0;
+    }
+
     private void UpdateWalker()
     {
+        if (kind == EnemyKind.Scuttler && chasePlayer && player != null)
+        {
+            float horizontalDistance = player.transform.position.x - transform.position.x;
+            if (Mathf.Abs(horizontalDistance) > 0.05f)
+                facing = horizontalDistance > 0f ? 1 : -1;
+
+            body.linearVelocity = new Vector2(
+                Mathf.Abs(horizontalDistance) > 0.05f ? facing * Mathf.Abs(moveSpeed) : 0f,
+                body.linearVelocity.y);
+            spriteRenderer.flipX = facing < 0;
+            UpdateWalkAnimation();
+            return;
+        }
+
         float patrolRadius = Mathf.Max(0f, patrolDistance);
         if (transform.position.x <= startX - patrolRadius)
         {
@@ -228,7 +256,12 @@ public class EnemyController : MonoBehaviour
 
     private void LoadWalkAnimation()
     {
-        string spriteSheetName = kind == EnemyKind.Patroller ? "Mireling_Run" : "Raider_Run";
+        string spriteSheetName = "Raider_Run";
+        if (kind == EnemyKind.Patroller)
+            spriteSheetName = "Mireling_Run";
+        else if (kind == EnemyKind.Scuttler)
+            spriteSheetName = "Scuttler_Run";
+
         walkFrames = Resources.LoadAll<Sprite>("Animations/" + spriteSheetName);
         Array.Sort(walkFrames, (left, right) => string.CompareOrdinal(left.name, right.name));
 

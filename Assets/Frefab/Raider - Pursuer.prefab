@@ -181,7 +181,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   kind: 1
   moveSpeed: 1.8
-  patrolDistance: 4.5
+  patrolDistance: 1.5
   detectionRange: 9
   fireInterval: 1.8
   projectileSpeed: 7

@@ -60,6 +60,11 @@ public class MainMenuController : MonoBehaviour
         SceneManager.LoadScene("Map1");
     }
 
+    public void LoadSecondStage()
+    {
+        SceneManager.LoadScene("map2");
+    }
+
     public void ExitGame()
     {
         Application.Quit();

@@ -73,7 +73,7 @@ public class FinishDoorController : MonoBehaviour
     private void PlayAgain()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene("Map1");
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private void ReturnToMenu()

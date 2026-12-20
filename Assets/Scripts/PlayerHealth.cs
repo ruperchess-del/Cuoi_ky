@@ -33,6 +33,11 @@ public class PlayerHealth : MonoBehaviour
         lives = Mathf.Max(1, startingLives + WeaponUpgradeProgress.ExtraLives);
     }
 
+    public void SetCheckpoint(Vector3 checkpointPosition)
+    {
+        spawnPosition = checkpointPosition;
+    }
+
     public void TakeDamage()
     {
         if (respawning || gameOver || Time.time < invulnerableUntil) return;
