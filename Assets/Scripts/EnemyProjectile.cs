@@ -5,6 +5,9 @@ public class EnemyProjectile : MonoBehaviour
 {
     public float speed = 7f;
     public float lifeTime = 4f;
+    public int damage = 1;
+
+    private bool persistOffscreen;
 
     private Rigidbody2D body;
     private Camera mainCamera;
@@ -20,7 +23,7 @@ public class EnemyProjectile : MonoBehaviour
         if (mainCamera == null)
             mainCamera = Camera.main;
 
-        if (mainCamera == null) return;
+        if (mainCamera == null || persistOffscreen) return;
 
         Vector3 viewportPosition = mainCamera.WorldToViewportPoint(transform.position);
         if (viewportPosition.z < mainCamera.nearClipPlane || viewportPosition.z > mainCamera.farClipPlane ||
@@ -29,7 +32,7 @@ public class EnemyProjectile : MonoBehaviour
             Destroy(gameObject);
     }
 
-    public void Initialize(Vector2 direction, float projectileSpeed)
+    public void Initialize(Vector2 direction, float projectileSpeed, int projectileDamage = 1, float rangeMultiplier = 1f)
     {
         if (direction.sqrMagnitude < 0.001f) direction = Vector2.left;
         direction.Normalize();
@@ -37,8 +40,11 @@ public class EnemyProjectile : MonoBehaviour
         if (body == null) body = GetComponent<Rigidbody2D>();
         body.gravityScale = 0f;
         body.linearVelocity = direction * projectileSpeed;
+        damage = Mathf.Max(1, projectileDamage);
+        float clampedRangeMultiplier = Mathf.Max(1f, rangeMultiplier);
+        persistOffscreen = clampedRangeMultiplier > 1f;
         transform.right = direction;
-        Destroy(gameObject, lifeTime);
+        Destroy(gameObject, lifeTime * clampedRangeMultiplier);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -47,7 +53,7 @@ public class EnemyProjectile : MonoBehaviour
 
         PlayerHealth health = other.GetComponent<PlayerHealth>();
         if (health != null)
-            health.TakeDamage();
+            health.TakeDamage(damage);
 
         if (other.gameObject.layer == LayerMask.NameToLayer("Ground") || health != null ||
             other.attachedRigidbody == null)

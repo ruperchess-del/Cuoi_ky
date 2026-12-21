@@ -40,9 +40,14 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage()
     {
+        TakeDamage(1);
+    }
+
+    public void TakeDamage(int damageAmount)
+    {
         if (respawning || gameOver || Time.time < invulnerableUntil) return;
 
-        hits++;
+        hits += Mathf.Max(1, damageAmount);
         invulnerableUntil = Time.time + invulnerabilityTime;
         StartCoroutine(FlashSprite());
 

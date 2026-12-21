@@ -27,6 +27,9 @@ public class EnemyController : MonoBehaviour
     public float fireInterval = 1.7f;
     public float projectileSpeed = 7f;
     public float raiderProjectileHeight = 0.4f;
+    [Min(1)] public int projectileDamage = 1;
+    [Min(1)] public int contactDamage = 1;
+    [Min(1f)] public float projectileRangeMultiplier = 1f;
     public Sprite projectileSprite;
     [Min(1)] public int hitPoints = 2;
 
@@ -121,6 +124,20 @@ public class EnemyController : MonoBehaviour
 
         facing = target.transform.position.x >= transform.position.x ? 1 : -1;
         spriteRenderer.flipX = facing < 0;
+    }
+
+    public void ApplyDifficultyMultipliers(float healthMultiplier, float rangeMultiplier, float damageMultiplier)
+    {
+        float healthScale = Mathf.Max(1f, healthMultiplier);
+        float rangeScale = Mathf.Max(1f, rangeMultiplier);
+        float damageScale = Mathf.Max(1f, damageMultiplier);
+
+        hitPoints = Mathf.Max(1, Mathf.RoundToInt(hitPoints * healthScale));
+        currentHitPoints = Mathf.Max(1, Mathf.RoundToInt(currentHitPoints * healthScale));
+        detectionRange *= rangeScale;
+        projectileRangeMultiplier *= rangeScale;
+        projectileDamage = Mathf.Max(1, Mathf.RoundToInt(projectileDamage * damageScale));
+        contactDamage = Mathf.Max(1, Mathf.RoundToInt(contactDamage * damageScale));
     }
 
     private void UpdateWalker()
@@ -228,7 +245,7 @@ public class EnemyController : MonoBehaviour
         projectileCollider.isTrigger = true;
 
         EnemyProjectile controller = projectile.AddComponent<EnemyProjectile>();
-        controller.Initialize(direction, projectileSpeed);
+        controller.Initialize(direction, projectileSpeed, projectileDamage, projectileRangeMultiplier);
     }
 
     private SpriteRenderer CreateVisualRenderer(SpriteRenderer source)
@@ -424,7 +441,7 @@ public class EnemyController : MonoBehaviour
 
         PlayerHealth health = collision.collider.GetComponent<PlayerHealth>();
         if (health != null)
-            health.TakeDamage();
+            health.TakeDamage(contactDamage);
     }
 
     private void OnCollisionStay2D(Collision2D collision)
