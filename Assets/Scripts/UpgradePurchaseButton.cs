@@ -21,12 +21,14 @@ public class UpgradePurchaseButton : MonoBehaviour
     private void OnEnable()
     {
         CoinWallet.TotalCoinsChanged += Refresh;
+        WeaponUpgradeProgress.UpgradeLevelsChanged += RefreshLevels;
         Refresh(CoinWallet.TotalCoins);
     }
 
     private void OnDisable()
     {
         CoinWallet.TotalCoinsChanged -= Refresh;
+        WeaponUpgradeProgress.UpgradeLevelsChanged -= RefreshLevels;
     }
 
     private void OnDestroy()
@@ -52,6 +54,12 @@ public class UpgradePurchaseButton : MonoBehaviour
         Refresh(CoinWallet.TotalCoins);
     }
 
+    public int GetSpentCoinTotal()
+    {
+        int purchasedLevels = WeaponUpgradeProgress.GetLevel(upgradeType);
+        return Mathf.Max(0, baseCost) * purchasedLevels * (purchasedLevels + 1) / 2;
+    }
+
     private void Refresh(int totalCoins)
     {
         int level = WeaponUpgradeProgress.GetLevel(upgradeType);
@@ -65,5 +73,10 @@ public class UpgradePurchaseButton : MonoBehaviour
 
         if (button != null)
             button.interactable = !isMaxed;
+    }
+
+    private void RefreshLevels()
+    {
+        Refresh(CoinWallet.TotalCoins);
     }
 }

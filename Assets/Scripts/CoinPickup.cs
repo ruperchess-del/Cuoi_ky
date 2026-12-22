@@ -64,7 +64,7 @@ public class CoinPickup : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.GetComponentInParent<ContraPlayerController>() == null)
+        if (other.GetComponentInParent<PlayerController>() == null)
             return;
 
         CoinWallet.AddCoin();

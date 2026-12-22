@@ -18,7 +18,7 @@ public sealed class EnemyProximitySpawner : MonoBehaviour
 
     private readonly List<SpawnSite> spawnSites = new List<SpawnSite>();
     private Tilemap markerTilemap;
-    private ContraPlayerController player;
+    private PlayerController player;
 
     private void Awake()
     {
@@ -28,13 +28,13 @@ public sealed class EnemyProximitySpawner : MonoBehaviour
 
     private void Start()
     {
-        player = FindFirstObjectByType<ContraPlayerController>();
+        player = FindFirstObjectByType<PlayerController>();
     }
 
     private void Update()
     {
         if (player == null)
-            player = FindFirstObjectByType<ContraPlayerController>();
+            player = FindFirstObjectByType<PlayerController>();
         if (player == null || scuttlerPrefab == null) return;
 
         float detectionRangeSquared = detectionRange * detectionRange;

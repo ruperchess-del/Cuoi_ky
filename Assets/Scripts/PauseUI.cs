@@ -86,7 +86,7 @@ public class PauseUI : MonoBehaviour
     private void ResetMap()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene("Map1");
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private void ReturnToMenu()
