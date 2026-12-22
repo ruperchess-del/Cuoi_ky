@@ -47760,7 +47760,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f0ba549d91f46984681b7afe667faa87, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ContraPlayerController
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   moveSpeed: 5
   jumpForce: 12
   maxJumps: 2

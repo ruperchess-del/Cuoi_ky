@@ -45,7 +45,7 @@ public class EnemyController : MonoBehaviour
     private Transform visualRoot;
     private Transform sentryGunPivot;
     private Sprite[] walkFrames;
-    private ContraPlayerController player;
+    private PlayerController player;
     private float startX;
     private float nextShotTime;
     private float walkFrameTimer;
@@ -84,7 +84,7 @@ public class EnemyController : MonoBehaviour
 
     private void Start()
     {
-        player = FindFirstObjectByType<ContraPlayerController>();
+        player = FindFirstObjectByType<PlayerController>();
         nextShotTime = Time.time + 0.75f;
     }
 
@@ -114,7 +114,7 @@ public class EnemyController : MonoBehaviour
         Destroy(gameObject);
     }
 
-    public void ChasePlayer(ContraPlayerController target, float chaseSpeed)
+    public void ChasePlayer(PlayerController target, float chaseSpeed)
     {
         player = target;
         chasePlayer = target != null;
@@ -437,7 +437,7 @@ public class EnemyController : MonoBehaviour
     {
         TurnAwayFromBlockingCollision(collision);
 
-        if (collision.collider.GetComponent<ContraPlayerController>() == null) return;
+        if (collision.collider.GetComponent<PlayerController>() == null) return;
 
         PlayerHealth health = collision.collider.GetComponent<PlayerHealth>();
         if (health != null)

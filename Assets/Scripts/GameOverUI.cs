@@ -11,7 +11,7 @@ public class GameOverUI : MonoBehaviour
     [SerializeField] private Button againButton;
     [SerializeField] private Button returnButton;
 
-    private ContraPlayerController playerController;
+    private PlayerController playerController;
 
     private void Awake()
     {
@@ -38,7 +38,7 @@ public class GameOverUI : MonoBehaviour
             return;
         }
 
-        playerController = playerHealth.GetComponent<ContraPlayerController>();
+        playerController = playerHealth.GetComponent<PlayerController>();
         playerHealth.GameOver += ShowGameOver;
     }
 
@@ -71,7 +71,7 @@ public class GameOverUI : MonoBehaviour
     private void PlayAgain()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene("Map1");
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private void ReturnToMenu()

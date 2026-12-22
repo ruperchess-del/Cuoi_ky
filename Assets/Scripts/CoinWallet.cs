@@ -37,6 +37,16 @@ public static class CoinWallet
         TotalCoinsChanged?.Invoke(totalCoins);
     }
 
+    public static void AddCoins(int amount)
+    {
+        if (amount <= 0) return;
+
+        EnsureLoaded();
+        totalCoins += amount;
+        SaveTotal();
+        TotalCoinsChanged?.Invoke(totalCoins);
+    }
+
     public static bool TrySpendCoins(int amount)
     {
         EnsureLoaded();
@@ -71,6 +81,8 @@ public enum WeaponUpgradeType
 
 public static class WeaponUpgradeProgress
 {
+    public static event Action UpgradeLevelsChanged;
+
     public static int GetLevel(WeaponUpgradeType type)
     {
         return Mathf.Max(0, PlayerPrefs.GetInt("Contra.Upgrade." + type, 0));
@@ -80,6 +92,16 @@ public static class WeaponUpgradeProgress
     {
         PlayerPrefs.SetInt("Contra.Upgrade." + type, GetLevel(type) + 1);
         PlayerPrefs.Save();
+        UpgradeLevelsChanged?.Invoke();
+    }
+
+    public static void ResetAll()
+    {
+        PlayerPrefs.DeleteKey("Contra.Upgrade." + WeaponUpgradeType.Firepower);
+        PlayerPrefs.DeleteKey("Contra.Upgrade." + WeaponUpgradeType.FireRate);
+        PlayerPrefs.DeleteKey("Contra.Upgrade." + WeaponUpgradeType.Vitality);
+        PlayerPrefs.Save();
+        UpgradeLevelsChanged?.Invoke();
     }
 
     public static int BulletDamage => 1 + GetLevel(WeaponUpgradeType.Firepower);
